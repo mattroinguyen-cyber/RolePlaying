@@ -19,16 +19,7 @@
             "name": "TQT_128.json",
             "mapping": "mapping_TQT_128.json",
             "audio": "audio_TQT_128"
-        },
-        {
-            "name": "Rong-Chang_m.json",
-            "mapping": "mapping_Rong-Chang_m.json",
-            "audio": "audio_Rong-Chang_m"
-        },
-        {
-            "name": "50 Cơ Bản_m.json",
-            "mapping": "mapping_50 Cơ Bản_m.json",
-            "audio": "audio_50 Cơ Bản_m"
         }
+        
     ]
 }
