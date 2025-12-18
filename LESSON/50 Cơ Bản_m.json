@@ -1,0 +1,82 @@
+[
+    [
+        "How are you?",
+        "/haʊ ɑːr juː/",
+        "Bạn khỏe không?",
+        "I'm fine, thank you.",
+        "/aɪm faɪn ˈθæŋk juː/",
+        "Tôi khỏe, cảm ơn."
+    ],
+    [
+        "What's your name?",
+        "/wɒts jɔːr neɪm/",
+        "Tên bạn là gì?",
+        "My name is Anna.",
+        "/maɪ neɪm ɪz ˈænə/",
+        "Tên tôi là Anna."
+    ],
+    [
+        "Where are you from?",
+        "/wɛr ɑːr ju frʌm/",
+        "Bạn đến từ đâu?",
+        "I'm from Vietnam.",
+        "/aɪm frʌm ˌviːɛtˈnɑːm/",
+        "Tôi đến từ Việt Nam."
+    ],
+    [
+        "What do you do?",
+        "/wʌt duː juː duː/",
+        "Bạn làm nghề gì?",
+        "I'm a student.",
+        "/aɪm ə ˈstuːdənt/",
+        "Tôi là sinh viên."
+    ],
+    [
+        "How old are you?",
+        "/haʊ oʊld ɑːr juː/",
+        "Bạn bao nhiêu tuổi?",
+        "I'm 25 years old.",
+        "/aɪm twɛnti faɪv jɪrz oʊld/",
+        "Tôi 25 tuổi."
+    ],
+    [
+        "Do you speak English?",
+        "/duː ju spiːk ˈɪŋɡlɪʃ/",
+        "Bạn có nói tiếng Anh không?",
+        "Yes, a little.",
+        "/jɛs ə ˈlɪtl/",
+        "Có, một chút."
+    ],
+    [
+        "Can you help me?",
+        "/kæn ju hɛlp miː/",
+        "Bạn giúp tôi được không?",
+        "Sure, no problem.",
+        "/ʃʊr noʊ ˈprɑːbləm/",
+        "Tất nhiên, không vấn đề."
+    ],
+    [
+        "What time is it?",
+        "/wʌt taɪm ɪz ɪt/",
+        "Bây giờ là mấy giờ?",
+        "It's 3 PM.",
+        "/ɪts θriː piːˈɛm/",
+        "Bây giờ là 3 giờ chiều."
+    ],
+    [
+        "Where is the restroom?",
+        "/wɛr ɪz ðə ˈrɛstruːm/",
+        "Nhà vệ sinh ở đâu?",
+        "It's over there.",
+        "/ɪts ˈoʊvər ðɛr/",
+        "Nó ở đằng kia."
+    ],
+    [
+        "How much is this?",
+        "/haʊ mʌtʃ ɪz ðɪs/",
+        "Cái này giá bao nhiêu?",
+        "It's five dollars.",
+        "/ɪts faɪv ˈdɒlərz/",
+        "Nó giá 5 đô."
+    ]
+]

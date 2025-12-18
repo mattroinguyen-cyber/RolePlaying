@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - RolePlay AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-6 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent mb-4">
+                Help - RolePlay AI
+            </h1>
+            <p class="text-gray-400 text-lg">Hướng dẫn sử dụng ứng dụng luyện nói tiếng Anh với nhập vai</p>
+            <a href="role_playing.html" class="inline-block mt-4 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg transition-colors">
+                ← Quay lại ứng dụng
+            </a>
+        </header>
+
+        <!-- Giới thiệu -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Giới thiệu</h2>
+            <div class="bg-gray-800 rounded-lg p-6">
+                <p class="text-gray-300 leading-relaxed">
+                    RolePlay AI là ứng dụng giúp bạn luyện nói tiếng Anh thông qua các bài hội thoại nhập vai.
+                    Ứng dụng sử dụng công nghệ EdgeTTS để phát âm chất lượng cao và nhận diện giọng nói để đánh giá phát âm của bạn.
+                </p>
+            </div>
+        </section>
+
+        <!-- Cách sử dụng -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Cách sử dụng</h2>
+            <div class="space-y-6">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">1. Chọn bài học</h3>
+                    <p class="text-gray-300 mb-3">
+                        Từ danh sách bài học có sẵn, chọn bài học bạn muốn luyện tập. Các bài học được tải từ thư mục LESSON/.
+                    </p>
+                    <div class="bg-gray-900 rounded p-3 text-sm text-gray-400">
+                        <strong>Lưu ý:</strong> Đảm bảo file json_list.json và các file bài học tồn tại trong thư mục LESSON/.
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">2. Chọn vai diễn</h3>
+                    <p class="text-gray-300 mb-3">
+                        Chọn vai bạn muốn đóng:
+                    </p>
+                    <ul class="list-disc list-inside text-gray-300 space-y-1">
+                        <li><strong>Vai A:</strong> Người bắt đầu cuộc hội thoại (nói câu đầu tiên)</li>
+                        <li><strong>Vai B:</strong> Người phản hồi (nói câu thứ hai)</li>
+                    </ul>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">3. Bắt đầu luyện tập</h3>
+                    <p class="text-gray-300 mb-3">
+                        Nhấn nút "Bắt đầu luyện tập" để tải bài học và bắt đầu quá trình luyện tập tự động.
+                    </p>
+                    <div class="bg-gray-900 rounded p-3 text-sm text-gray-400">
+                        Ứng dụng sẽ tự động phát âm câu của AI, sau đó chờ bạn nói câu tiếp theo.
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">4. Quá trình luyện tập</h3>
+                    <p class="text-gray-300 mb-3">
+                        Ứng dụng sẽ:
+                    </p>
+                    <ol class="list-decimal list-inside text-gray-300 space-y-2">
+                        <li>Phát âm câu của AI (Đối tác)</li>
+                        <li>Hiển thị câu bạn cần nói</li>
+                        <li>Ghi âm và phân tích phát âm của bạn</li>
+                        <li>Đánh giá: Đúng → Chuyển tiếp; Sai → Phát lại và thử lại (tối đa 3 lần)</li>
+                        <li>Lặp lại cho đến hết bài học</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tính năng -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Tính năng chính</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">🎵 Phát âm chất lượng</h3>
+                    <p class="text-gray-300 text-sm">
+                        Sử dụng EdgeTTS để phát âm tiếng Anh chuẩn với giọng nói tự nhiên.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">🎤 Nhận diện giọng nói</h3>
+                    <p class="text-gray-300 text-sm">
+                        Tự động ghi âm và phân tích phát âm của bạn khi đến lượt nói.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">📊 Đánh giá tức thời</h3>
+                    <p class="text-gray-300 text-sm">
+                        Phân tích độ chính xác và đưa ra phản hồi ngay lập tức.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">🔄 Tự động chuyển tiếp</h3>
+                    <p class="text-gray-300 text-sm">
+                        Tự động chuyển sang câu tiếp theo khi nói đúng hoặc sau 3 lần thử sai.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">⏯️ Điều khiển linh hoạt</h3>
+                    <p class="text-gray-300 text-sm">
+                        Tạm dừng, tiếp tục hoặc kết thúc phiên luyện tập bất cứ lúc nào.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">📱 Giao diện thân thiện</h3>
+                    <p class="text-gray-300 text-sm">
+                        Hiển thị rõ ràng câu hiện tại, câu tiếp theo và trạng thái luyện tập.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lưu ý -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Lưu ý quan trọng</h2>
+            <div class="bg-yellow-900/20 border border-yellow-700/50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-yellow-400 mb-3">⚠️ Yêu cầu hệ thống</h3>
+                <ul class="text-gray-300 space-y-2">
+                    <li>• Trình duyệt hỗ trợ Web Speech API (Chrome, Edge khuyến nghị)</li>
+                    <li>• Micro hoạt động và cho phép truy cập</li>
+                    <li>• Loa hoặc tai nghe để nghe phát âm</li>
+                    <li>• Kết nối internet để tải bài học (sử dụng offline sau khi tải)</li>
+                </ul>
+            </div>
+
+            <div class="bg-red-900/20 border border-red-700/50 rounded-lg p-6 mt-6">
+                <h3 class="text-lg font-medium text-red-400 mb-3">🚫 Các vấn đề thường gặp</h3>
+                <ul class="text-gray-300 space-y-2">
+                    <li>• Nếu không nghe thấy micro: Kiểm tra cài đặt trình duyệt và cho phép truy cập micro</li>
+                    <li>• Nếu phát âm không hoạt động: Kiểm tra loa và cài đặt âm thanh</li>
+                    <li>• Nếu bị stuck ở câu đầu: Thử refresh trang hoặc chọn lại bài học</li>
+                    <li>• Nếu không có bài học: Đảm bảo thư mục LESSON/ có file json_list.json</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Liên hệ -->
+        <section class="text-center">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Cần hỗ trợ thêm?</h2>
+            <p class="text-gray-400 mb-6">
+                Nếu bạn gặp vấn đề hoặc có câu hỏi, hãy kiểm tra các lưu ý trên hoặc liên hệ với nhà phát triển.
+            </p>
+            <a href="role_playing.html" class="bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white px-8 py-4 rounded-lg font-semibold transition-all">
+                Bắt đầu luyện tập ngay!
+            </a>
+        </section>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RolePlay AI - Import Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+      @keyframes bounce-right { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(25%); } }
+      .animate-bounce-right { animation: bounce-right 1s infinite; }
+      .lesson-item:hover { background-color: #374151; }
+      .fade-in { animation: fadeIn 0.3s ease-in; }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      #appSelector {
+        font-size: 14px;
+        border: 1px solid #555;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      #appSelector:hover {
+        background: #444 !important;
+      }
+      /* Custom scrollbar */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #1f2937;
+        border-radius: 3px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #4b5563;
+        border-radius: 3px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
+      }
+      /* Gradient backgrounds */
+      .gradient-card {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(17, 24, 39, 0.9));
+      }
+      .gradient-header {
+        background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(5, 150, 105, 0.1));
+      }
+      /* Progress bar with steps */
+      .progress-step {
+        position: relative;
+        z-index: 1;
+      }
+      .progress-step.active {
+        background-color: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+      }
+      .progress-step.completed {
+        background-color: #10b981;
+        color: white;
+        border-color: #10b981;
+      }
+      /* Split screen optimized */
+      .split-screen-optimized {
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+      }
+      .split-screen-controls {
+        position: sticky;
+        bottom: 0;
+        background: rgba(17, 24, 39, 0.95);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(75, 85, 99, 0.5);
+      }
+      /* Microphone listening animation */
+      @keyframes pulse-listening {
+        0%, 100% { 
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+          transform: scale(1);
+        }
+        50% { 
+          box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+          transform: scale(1.05);
+        }
+      }
+      .listening-indicator {
+        animation: pulse-listening 2s infinite;
+      }
+      /* Shadow mode indicator */
+      .shadow-mode-active {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(139, 92, 246, 0.2));
+        border-color: rgba(168, 85, 247, 0.5);
+      }
+      /* Speaking prompt animation */
+      @keyframes flash-speaking {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+      .speaking-prompt {
+        animation: flash-speaking 1.5s infinite;
+        font-weight: bold;
+      }
+      /* Accuracy indicator */
+      .accuracy-high { color: #10b981; }
+      .accuracy-medium { color: #f59e0b; }
+      .accuracy-low { color: #ef4444; }
+      /* Tooltip */
+      .tooltip {
+        position: relative;
+      }
+      .tooltip .tooltip-text {
+        visibility: hidden;
+        width: 200px;
+        background-color: #1f2937;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 8px;
+        position: absolute;
+        z-index: 100;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 12px;
+        border: 1px solid #374151;
+      }
+      .tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-white h-screen overflow-hidden">
+    <!-- App Selector Menu -->
+    <div style="position: fixed; top: 10px; right: 10px; z-index: 1000;">
+      <div style="display: flex; flex-direction: column; align-items: flex-end;">
+        <label for="appSelector" style="color: white; font-size: 12px; margin-bottom: 2px;">Menu</label>
+        <select id="appSelector" style="padding: 8px; border-radius: 5px; background: #333; color: white;">
+          <option value="">Chọn ứng dụng</option>
+          <option value="test_offline.html">Test Offline</option>
+          <option value="help_role.html">Help/Trợ giúp</option>
+        </select>
+      </div>
+    </div>
+    
+    <div id="app" class="h-full"></div>
+
+    <script type="module">
+      // --- MAIN APPLICATION ---
+      class RolePlayApp {
+        constructor() {
+          this.state = {
+            appState: 'SETUP', // SETUP, LOADING, PLAYING
+            userRole: 'A', // A speaks first, B speaks second, 'AB' for shadowing
+            currentIndex: 0,
+            feedback: { type: 'neutral', message: 'Sẵn sàng...' },
+            isProcessingAI: false,
+            isAutoPlaying: false,
+            transcript: '',
+            isListening: false,
+            
+            // Lesson data
+            availableLessons: [],
+            currentLesson: null,
+            scriptLines: [],
+            originalScriptLines: [],
+            audioBasePath: '',
+            audioCache: new Map(),
+            
+            // UI state
+            selectedLessonIndex: 0,
+            startPair: null,
+            endPair: null,
+            attempts: 0,
+            
+            // Progress tracking
+            currentPair: 1,
+            totalPairs: 0,
+            
+            // Shadowing mode
+            shadowDelay: 0, // Delay in ms before user speaks in shadowing mode
+            isShadowingActive: false,
+            
+            // Speech recognition settings
+            difficulty: 'normal', // 'easy', 'normal', 'hard'
+            matchingThreshold: 0.4, // Default 40%
+            maxAttempts: 3,
+            customThreshold: false,
+            
+            // Accuracy tracking
+            accuracyStats: {
+              totalAttempts: 0,
+              successful: 0,
+              failed: 0,
+              accuracy: 0,
+              sessionAccuracy: 0,
+              commonErrors: []
+            },
+            
+            // Pronunciation patterns for Vietnamese speakers
+            pronunciationPatterns: {
+              'th': ['d', 't', 's'], // Vietnamese often pronounce "th" as "d", "t", or "s"
+              'v': ['b'], // "v" as "b"
+              'z': ['s'], // "z" as "s"
+              'ʃ': ['s'], // "sh" as "s"
+              'ʒ': ['z'], // "zh" as "z"
+              'ð': ['d'], // "th" in "the" as "d"
+              'θ': ['t'], // "th" in "think" as "t"
+              'l': ['n'], // Sometimes "l" as "n"
+              'r': ['z'], // "r" as "z" in some accents
+              'æ': ['a'], // "cat" vowel
+              'ʌ': ['a'], // "cup" vowel
+            }
+          };
+
+          // Ensure any pre-existing matchingThreshold above 95% is clamped
+          if (this.state.matchingThreshold > 0.95) {
+            this.state.matchingThreshold = 0.95;
+            this.state.customThreshold = true;
+          }
+
+          this.audioContext = null;
+          this.speechRecognition = this.initSpeechRecognition();
+          this.loadAvailableLessons();
+        }
+
+        // --- INITIALIZE ---
+        async loadAvailableLessons() {
+          try {
+            const response = await fetch('json_list.json');
+            if (!response.ok) throw new Error(`Không thể tải danh sách bài học: ${response.status}`);
+            
+            const data = await response.json();
+            this.setState({ 
+              availableLessons: data.lessons || [],
+              feedback: { type: 'success', message: `Đã tải ${data.lessons?.length || 0} bài học` }
+            });
+          } catch (error) {
+            console.error('Lỗi tải danh sách bài học:', error);
+            this.setState({ 
+              feedback: { type: 'error', message: 'Không thể tải danh sách bài học' },
+              availableLessons: []
+            });
+          }
+        }
+
+        getAudioContext() {
+          if (!this.audioContext) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.audioContext.state === 'suspended') {
+            this.audioContext.resume();
+          }
+          return this.audioContext;
+        }
+
+        initSpeechRecognition() {
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRecognition) {
+            console.warn('Trình duyệt không hỗ trợ Speech Recognition');
+            return null;
+          }
+          
+          const recognition = new SpeechRecognition();
+          recognition.continuous = false;
+          recognition.interimResults = true;
+          recognition.lang = 'en-US';
+          
+          recognition.onstart = () => this.setState({ isListening: true });
+          recognition.onresult = (event) => {
+            let finalTranscript = '';
+            let interimTranscript = '';
+            
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+              if (event.results[i].isFinal) {
+                finalTranscript += event.results[i][0].transcript;
+              } else {
+                interimTranscript += event.results[i][0].transcript;
+              }
+            }
+            
+            // Show interim results
+            if (interimTranscript) {
+              this.setState({ transcript: interimTranscript });
+            }
+            
+            if (finalTranscript) {
+              this.setState({ transcript: finalTranscript });
+              this.checkTranscript(finalTranscript);
+            }
+          };
+          recognition.onend = () => this.setState({ isListening: false });
+          recognition.onerror = (event) => {
+            console.error('Speech recognition error', event.error);
+            this.setState({ isListening: false });
+            
+            // Auto-advance on no-speech error
+            if (event.error === 'no-speech') {
+              setTimeout(() => {
+                this.setState({
+                  currentIndex: this.state.currentIndex + 1,
+                  currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1,
+                  feedback: { type: 'error', message: 'Không nghe thấy giọng nói. Tự động chuyển tiếp...' }
+                });
+                this.processCurrentLine();
+              }, 2000);
+            }
+          };
+          
+          return recognition;
+        }
+
+        // --- IMPROVED SPEECH RECOGNITION MATCHING ---
+        calculateSimilarity(str1, str2) {
+          // Simple similarity calculation based on word overlap
+          const words1 = str1.toLowerCase().split(/\s+/);
+          const words2 = str2.toLowerCase().split(/\s+/);
+          
+          const intersection = words1.filter(word => 
+            words2.some(w2 => this.wordsSimilar(word, w2))
+          );
+          
+          return intersection.length / Math.max(words1.length, words2.length);
+        }
+
+        wordsSimilar(word1, word2) {
+          // Check if words are similar (including common pronunciation errors)
+          if (word1 === word2) return true;
+          
+          // Check for common Vietnamese pronunciation patterns
+          for (const [correct, mistakes] of Object.entries(this.state.pronunciationPatterns)) {
+            if (word2.includes(correct)) {
+              for (const mistake of mistakes) {
+                const variant = word2.replace(new RegExp(correct, 'g'), mistake);
+                if (word1 === variant || variant.includes(word1) || word1.includes(variant)) {
+                  return true;
+                }
+              }
+            }
+          }
+          
+          // Check for partial matches
+          if (word1.includes(word2) || word2.includes(word1)) {
+            return true;
+          }
+          
+          // Check for similar length and characters
+          if (Math.abs(word1.length - word2.length) <= 2) {
+            const commonChars = word1.split('').filter(char => word2.includes(char)).length;
+            const similarity = commonChars / Math.max(word1.length, word2.length);
+            return similarity > 0.6;
+          }
+          
+          return false;
+        }
+
+        extractKeywords(text) {
+          // Extract important words (excluding common words)
+          const commonWords = ['the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by'];
+          const words = text.toLowerCase().split(/\s+/);
+          return words.filter(word => 
+            word.length > 2 && !commonWords.includes(word)
+          );
+        }
+
+        checkKeywords(userText, keywords) {
+          if (keywords.length === 0) return 1;
+          
+          const userWords = userText.toLowerCase().split(/\s+/);
+          const matchedKeywords = keywords.filter(keyword =>
+            userWords.some(userWord => this.wordsSimilar(userWord, keyword))
+          );
+          
+          return matchedKeywords.length / keywords.length;
+        }
+
+        getMatchingThreshold() {
+          // If user set a custom threshold via UI slider, use it
+          if (this.state.customThreshold) {
+            return this.state.matchingThreshold;
+          }
+
+          // Return threshold based on difficulty
+          const thresholds = {
+            'easy': 0.3,
+            'normal': 0.4,
+            'hard': 0.6,
+            'shadowing': 0.2
+          };
+
+          if (this.state.userRole === 'AB') {
+            return thresholds.shadowing;
+          }
+
+          return thresholds[this.state.difficulty] || 0.4;
+        }
+
+        getMaxAttempts() {
+          // Return max attempts based on difficulty
+          const attempts = {
+            'easy': 5,
+            'normal': 3,
+            'hard': 2,
+            'shadowing': 3  // Increased from 1 to 3 for better practice
+          };
+          
+          if (this.state.userRole === 'AB') {
+            return attempts.shadowing;
+          }
+          
+          return attempts[this.state.difficulty] || 3;
+        }
+
+        // --- UPDATED CHECK TRANSCRIPT METHOD ---
+        checkTranscript(transcript) {
+          const currentLine = this.state.scriptLines[this.state.currentIndex];
+          if (!currentLine) return;
+          
+          // For shadowing mode, user always speaks
+          const isCorrectUser = this.state.userRole === 'AB' ? true : currentLine.role === this.state.userRole;
+          if (!isCorrectUser) return;
+          
+          // Update accuracy stats
+          this.state.accuracyStats.totalAttempts++;
+          
+          // Calculate multiple similarity scores
+          const userText = transcript.toLowerCase().replace(/[^\w\s]/g, '');
+          const targetText = currentLine.text.toLowerCase().replace(/[^\w\s]/g, '');
+          
+          // 1. Full text similarity
+          const fullSimilarity = this.calculateSimilarity(userText, targetText);
+          
+          // 2. Keyword matching
+          const keywords = this.extractKeywords(targetText);
+          const keywordScore = this.checkKeywords(userText, keywords);
+          
+          // 3. Combined score (weighted) - stricter for shadowing
+          const keywordWeight = this.state.userRole === 'AB' ? 0.1 : 0.3;
+          const fullWeight = 1 - keywordWeight;
+          const combinedScore = (fullSimilarity * fullWeight) + (keywordScore * keywordWeight);
+          
+          // Get current threshold
+          const threshold = this.getMatchingThreshold();
+          const maxAttempts = this.getMaxAttempts();
+          
+          // Show similarity percentage in feedback
+          const similarityPercent = Math.round(combinedScore * 100);
+          
+          if (combinedScore > threshold) {
+            // Success!
+            if (this.speechRecognition) this.speechRecognition.stop();
+            
+            this.state.accuracyStats.successful++;
+            this.updateAccuracy();
+            
+            this.setState({
+              feedback: { 
+                type: 'success', 
+                message: `Tốt lắm! Độ chính xác: ${similarityPercent}%` 
+              },
+              isListening: false,
+              attempts: 0
+            });
+            
+            // Record successful attempt
+            this.recordAttempt(transcript, currentLine.text, true, similarityPercent);
+            
+            // Advance to next line after success
+            setTimeout(() => {
+              this.setState({
+                currentIndex: this.state.currentIndex + 1,
+                currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1,
+                transcript: ''
+              });
+              this.processCurrentLine();
+            }, 1200);
+          } else {
+            // Not accurate enough
+            this.state.accuracyStats.failed++;
+            this.updateAccuracy();
+            
+            this.setState({ attempts: this.state.attempts + 1 });
+            
+            // Record failed attempt
+            this.recordAttempt(transcript, currentLine.text, false, similarityPercent);
+            
+            if (this.state.attempts >= maxAttempts) {
+              // Too many attempts, advance anyway
+              if (this.speechRecognition) this.speechRecognition.stop();
+              this.setState({
+                feedback: { 
+                  type: 'error', 
+                  message: this.state.userRole === 'AB' ? 
+                    `Shadowing thất bại (${similarityPercent}%). Nghe lại và thử lại lần sau. Chuyển tiếp...` : 
+                    `Quá nhiều lần thử (${similarityPercent}%). Chuyển sang câu tiếp theo...` 
+                },
+                isListening: false,
+                attempts: 0,
+                currentIndex: this.state.currentIndex + 1,
+                currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1,
+                transcript: ''
+              });
+              setTimeout(() => this.processCurrentLine(), 2000);
+            } else {
+              const remainingAttempts = maxAttempts - this.state.attempts;
+              this.setState({
+                feedback: { 
+                  type: 'error', 
+                  message: this.state.userRole === 'AB' ? 
+                    `Shadowing chưa chính xác (${similarityPercent}%). Nghe lại và thử lại (${remainingAttempts} lần còn lại).` : 
+                    `Hãy thử lại (${this.state.attempts}/${maxAttempts}). Độ chính xác: ${similarityPercent}%` 
+                }
+              });
+              
+              // Show what was mispronounced
+              this.showMispronunciation(transcript, currentLine.text);
+              
+              // Play the correct audio again
+              setTimeout(async () => {
+                if (currentLine.audioFile) {
+                  try {
+                    await this.playAudio(currentLine.audioFile);
+                  } catch (error) {
+                    console.error('Lỗi phát lại audio:', error);
+                  }
+                }
+                
+                // Restart listening
+                setTimeout(() => {
+                  if (this.state.isAutoPlaying && this.speechRecognition) {
+                    this.speechRecognition.start();
+                  }
+                }, 500);
+              }, 1000);
+            }
+          }
+        }
+
+        showMispronunciation(userText, targetText) {
+          // Simple mispronunciation detection
+          const userWords = userText.toLowerCase().split(/\s+/);
+          const targetWords = targetText.toLowerCase().split(/\s+/);
+          
+          const missingWords = targetWords.filter(word => 
+            !userWords.some(uWord => this.wordsSimilar(uWord, word))
+          );
+          
+          if (missingWords.length > 0) {
+            console.log('Từ bị thiếu/sai:', missingWords.join(', '));
+            // Could show this in UI
+          }
+        }
+
+        recordAttempt(userText, targetText, isSuccess, accuracyPercent) {
+          // Record attempt for statistics
+          const attempt = {
+            timestamp: new Date().toISOString(),
+            userText,
+            targetText,
+            isSuccess,
+            accuracyPercent,
+            difficulty: this.state.difficulty
+          };
+          
+          // Store in localStorage for persistence
+          const attempts = JSON.parse(localStorage.getItem('speechAttempts') || '[]');
+          attempts.push(attempt);
+          if (attempts.length > 100) attempts.shift(); // Keep only last 100
+          localStorage.setItem('speechAttempts', JSON.stringify(attempts));
+        }
+
+        updateAccuracy() {
+          const { totalAttempts, successful } = this.state.accuracyStats;
+          if (totalAttempts > 0) {
+            this.state.accuracyStats.accuracy = (successful / totalAttempts) * 100;
+            
+            // Calculate session accuracy (last 10 attempts)
+            const attempts = JSON.parse(localStorage.getItem('speechAttempts') || '[]');
+            const recentAttempts = attempts.slice(-10);
+            if (recentAttempts.length > 0) {
+              const recentSuccesses = recentAttempts.filter(a => a.isSuccess).length;
+              this.state.accuracyStats.sessionAccuracy = (recentSuccesses / recentAttempts.length) * 100;
+            }
+          }
+        }
+
+        getAccuracyColor(accuracy) {
+          if (accuracy >= 70) return 'accuracy-high';
+          if (accuracy >= 40) return 'accuracy-medium';
+          return 'accuracy-low';
+        }
+
+        // --- LOAD LESSON ---
+        async loadSelectedLesson() {
+          if (this.state.availableLessons.length === 0) return;
+          
+          const lesson = this.state.availableLessons[this.state.selectedLessonIndex];
+          this.setState({ 
+            appState: 'LOADING',
+            feedback: { type: 'neutral', message: `Đang tải bài học: ${lesson.name}...` }
+          });
+
+          try {
+            // 1. Load the main lesson JSON
+            const lessonResponse = await fetch(`LESSON/${lesson.name}`);
+            if (!lessonResponse.ok) throw new Error(`Không thể tải file bài học: ${lessonResponse.status}`);
+            const lessonData = await lessonResponse.json();
+
+            // 2. Load the mapping JSON
+            const mappingResponse = await fetch(`LESSON/${lesson.mapping}`);
+            if (!mappingResponse.ok) throw new Error(`Không thể tải file mapping: ${mappingResponse.status}`);
+            const mappingData = await mappingResponse.json();
+
+            // 3. Parse script lines from your specific format
+            const scriptLines = this.parseLessonData(lessonData, mappingData);
+            
+            if (scriptLines.length === 0) {
+              throw new Error('Không có dữ liệu hội thoại hợp lệ');
+            }
+
+            const totalPairs = Math.floor(scriptLines.length / 2);
+            
+            // Reset accuracy stats for new session
+            this.state.accuracyStats = {
+              totalAttempts: 0,
+              successful: 0,
+              failed: 0,
+              accuracy: 0,
+              sessionAccuracy: 0,
+              commonErrors: []
+            };
+            
+            // 4. Set state with loaded lesson
+            this.setState({
+              currentLesson: lesson,
+              scriptLines: scriptLines,
+              originalScriptLines: scriptLines,
+              audioBasePath: `LESSON/${lesson.audio}`,
+              currentIndex: 0,
+              currentPair: 1,
+              totalPairs: totalPairs,
+              appState: 'PLAYING',
+              feedback: { type: 'success', message: `Đã tải: ${lesson.name} (${totalPairs} cặp)` },
+              isAutoPlaying: true,
+              transcript: '',
+              isShadowingActive: this.state.userRole === 'AB',
+              attempts: 0,
+              matchingThreshold: this.getMatchingThreshold()
+            });
+
+            // 5. Preload first few audio files
+            this.preloadAudioFiles(scriptLines.slice(0, 4));
+
+            // 6. Start processing the first line
+            this.processCurrentLine();
+
+          } catch (error) {
+            console.error('Lỗi tải bài học:', error);
+            this.setState({
+              appState: 'SETUP',
+              feedback: { type: 'error', message: `Lỗi: ${error.message}` }
+            });
+          }
+        }
+
+        // Parse your specific format: each item is [EN, IPA, VI, Example_EN, Example_IPA, Example_VI]
+        parseLessonData(lessonData, mappingData) {
+          const scriptLines = [];
+          const mappingDict = {};
+          
+          // Create a dictionary for quick audio file lookup
+          mappingData.forEach(item => {
+            mappingDict[item.text] = item.file;
+          });
+
+          // Process each lesson item (each is an array of 6 elements)
+          lessonData.forEach((item, index) => {
+            if (item.length >= 6) {
+              const englishText = item[0];
+              const ipaText = item[1];
+              const vietnameseText = item[2];
+              const exampleEnglish = item[3];
+              const exampleIpa = item[4];
+              const exampleVietnamese = item[5];
+              
+              // Add the main question as role A
+              scriptLines.push({
+                id: `line-${index}-q`,
+                role: 'A',
+                text: englishText,
+                ipa: ipaText,
+                translation: vietnameseText,
+                audioFile: mappingDict[englishText] ? `LESSON/${mappingDict[englishText]}` : null,
+                lineIndex: index * 2,
+                pairNumber: index + 1
+              });
+              
+              // Add the example response as role B
+              scriptLines.push({
+                id: `line-${index}-a`,
+                role: 'B',
+                text: exampleEnglish,
+                ipa: exampleIpa,
+                translation: exampleVietnamese,
+                audioFile: mappingDict[exampleEnglish] ? `LESSON/${mappingDict[exampleEnglish]}` : null,
+                lineIndex: index * 2 + 1,
+                pairNumber: index + 1
+              });
+            }
+          });
+          
+          return scriptLines;
+        }
+
+        async preloadAudioFiles(lines) {
+          for (const line of lines) {
+            if (line.audioFile && !this.state.audioCache.has(line.audioFile)) {
+              try {
+                const audioBuffer = await this.loadAudioFile(line.audioFile);
+                this.state.audioCache.set(line.audioFile, audioBuffer);
+              } catch (error) {
+                console.warn(`Không thể tải trước: ${line.audioFile}`, error);
+              }
+            }
+          }
+        }
+
+        async loadAudioFile(url) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const arrayBuffer = await response.arrayBuffer();
+            const audioContext = this.getAudioContext();
+            return await audioContext.decodeAudioData(arrayBuffer);
+          } catch (error) {
+            console.error('Lỗi tải audio:', error);
+            throw error;
+          }
+        }
+
+        // --- PLAYBACK LOGIC ---
+        async processCurrentLine() {
+          if (this.state.appState !== 'PLAYING' || !this.state.isAutoPlaying) return;
+
+          const currentLine = this.state.scriptLines[this.state.currentIndex];
+          
+          if (!currentLine) {
+            // End of lesson - loop back
+            this.setState({
+              currentIndex: 0,
+              currentPair: 1,
+              feedback: { type: 'success', message: 'Hoàn thành tua! Bắt đầu lại từ đầu...' }
+            });
+            // Continue if still auto playing
+            if (this.state.isAutoPlaying) {
+              setTimeout(() => this.processCurrentLine(), 2000);
+            }
+            return;
+          }
+
+          // Update current pair
+          this.setState({ currentPair: Math.floor(this.state.currentIndex / 2) + 1 });
+
+          // Determine if it's AI's turn or user's turn
+          const isUsersTurn = this.state.userRole === 'AB' ? true : currentLine.role === this.state.userRole;
+          
+          if (!isUsersTurn) {
+            // AI speaks (play audio)
+            this.setState({
+              feedback: { 
+                type: 'neutral', 
+                message: `Đang nghe ${currentLine.role === 'A' ? 'Người A' : 'Người B'} nói...` 
+              },
+              isProcessingAI: true
+            });
+
+            try {
+              if (currentLine.audioFile) {
+                await this.playAudio(currentLine.audioFile);
+              } else {
+                // Fallback: wait 1.5 seconds if no audio
+                await new Promise(resolve => setTimeout(resolve, 1500));
+              }
+              
+              // Move to next line after playback
+              this.setState({
+                isProcessingAI: false,
+                currentIndex: this.state.currentIndex + 1,
+                currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1
+              });
+              
+              // Process next line after delay
+              setTimeout(() => this.processCurrentLine(), 300);
+              
+            } catch (error) {
+              console.error('Lỗi phát âm thanh:', error);
+              this.setState({
+                feedback: { type: 'error', message: 'Lỗi phát âm thanh. Chuyển sang dòng tiếp theo...' },
+                isProcessingAI: false,
+                currentIndex: this.state.currentIndex + 1,
+                currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1
+              });
+              setTimeout(() => this.processCurrentLine(), 1000);
+            }
+          } else {
+            // User's turn to speak (for both normal and shadowing modes)
+            if (this.state.userRole === 'AB') {
+              // Shadowing mode: user speaks immediately after hearing
+              this.setState({
+                feedback: { 
+                  type: 'neutral', 
+                  message: 'SHADOWING: Lặp lại ngay sau khi nghe!' 
+                },
+                transcript: ''
+              });
+
+              // In shadowing mode, start listening immediately with a prompt
+              setTimeout(() => {
+                if (this.state.isAutoPlaying && this.speechRecognition) {
+                  try {
+                    this.speechRecognition.start();
+                  } catch (e) {
+                    console.warn('Không thể bắt đầu nhận diện:', e);
+                    // Auto-advance if speech recognition fails
+                    setTimeout(() => {
+                      this.setState({
+                        currentIndex: this.state.currentIndex + 1,
+                        currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1,
+                        feedback: { type: 'error', message: 'Lỗi microphone. Tự động chuyển tiếp...' }
+                      });
+                      this.processCurrentLine();
+                    }, 1500);
+                  }
+                }
+              }, this.state.shadowDelay);
+              
+              // Also play the audio for shadowing
+              setTimeout(async () => {
+                if (currentLine.audioFile) {
+                  try {
+                    await this.playAudio(currentLine.audioFile);
+                  } catch (error) {
+                    console.error('Lỗi phát audio shadowing:', error);
+                  }
+                }
+              }, 100);
+            } else {
+              // Normal mode
+              this.setState({
+                feedback: { 
+                  type: 'neutral', 
+                  message: 'Đến lượt bạn! Hãy đọc to câu tiếng Anh.' 
+                },
+                transcript: ''
+              });
+
+              // Start listening after delay
+              setTimeout(() => {
+                if (this.state.isAutoPlaying && this.speechRecognition) {
+                  try {
+                    this.speechRecognition.start();
+                  } catch (e) {
+                    console.warn('Không thể bắt đầu nhận diện:', e);
+                    // Auto-advance if speech recognition fails
+                    setTimeout(() => {
+                      this.setState({
+                        currentIndex: this.state.currentIndex + 1,
+                        currentPair: Math.floor((this.state.currentIndex + 1) / 2) + 1,
+                        feedback: { type: 'error', message: 'Lỗi microphone. Tự động chuyển tiếp...' }
+                      });
+                      this.processCurrentLine();
+                    }, 1500);
+                  }
+                }
+              }, 800);
+            }
+          }
+        }
+
+        async playAudio(audioFile) {
+          try {
+            let audioBuffer = this.state.audioCache.get(audioFile);
+            
+            if (!audioBuffer) {
+              audioBuffer = await this.loadAudioFile(audioFile);
+              this.state.audioCache.set(audioFile, audioBuffer);
+            }
+            
+            const audioContext = this.getAudioContext();
+            const source = audioContext.createBufferSource();
+            source.buffer = audioBuffer;
+            source.connect(audioContext.destination);
+            
+            return new Promise((resolve) => {
+              source.onended = resolve;
+              source.start();
+            });
+          } catch (error) {
+            console.error('Lỗi phát audio:', error);
+            throw error;
+          }
+        }
+
+        // --- CONTROLS ---
+        toggleAutoPlay() {
+          const newState = !this.state.isAutoPlaying;
+          this.setState({ isAutoPlaying: newState });
+          
+          if (newState && this.state.appState === 'PLAYING') {
+            // Reset to beginning if at end
+            if (this.state.currentIndex >= this.state.scriptLines.length) {
+              this.setState({ currentIndex: 0, currentPair: 1 });
+            }
+            if (!this.state.isListening) {
+              this.processCurrentLine();
+            }
+          } else if (!newState && this.speechRecognition) {
+            this.speechRecognition.stop();
+          }
+        }
+
+        stopPractice() {
+          if (this.speechRecognition) this.speechRecognition.abort();
+          if (this.audioContext) {
+            this.audioContext.close();
+            this.audioContext = null;
+          }
+          
+          this.setState({
+            appState: 'SETUP',
+            isAutoPlaying: false,
+            isProcessingAI: false,
+            isListening: false,
+            feedback: { type: 'neutral', message: 'Đã dừng. Chọn bài học mới.' },
+            currentPair: 1,
+            isShadowingActive: false
+          });
+        }
+
+        selectLesson(index) {
+          this.setState({ selectedLessonIndex: index });
+        }
+
+        startRangeSession() {
+          const start = parseInt(document.getElementById('rangeStart').value);
+          const end = parseInt(document.getElementById('rangeEnd').value);
+
+          if (isNaN(start)) {
+            this.setState({ feedback: { type: 'error', message: 'Vui lòng nhập cặp bắt đầu' } });
+            return;
+          }
+          
+          if (isNaN(end)) {
+            this.setState({ feedback: { type: 'error', message: 'Vui lòng nhập cặp kết thúc' } });
+            return;
+          }
+          
+          const totalPairs = Math.floor(this.state.scriptLines.length / 2);
+          
+          if (start < 1 || end < 1 || start > totalPairs || end > totalPairs) {
+            this.setState({ feedback: { type: 'error', message: 'Số cặp phải lớn hơn 0 và không vượt quá tổng số cặp' } });
+            return;
+          }
+          
+          if (start > end) {
+            this.setState({ feedback: { type: 'error', message: 'Cặp bắt đầu phải nhỏ hơn cặp kết thúc' } });
+            return;
+          }
+          
+          const startLine = (start - 1) * 2;
+          const endLine = end * 2;
+          const sessionScriptLines = this.state.scriptLines.slice(startLine, endLine);
+          
+          if (sessionScriptLines.length === 0) {
+            this.setState({ feedback: { type: 'error', message: 'Không có cặp nào trong khoảng này' } });
+            return;
+          }
+          
+          this.setState({
+            scriptLines: sessionScriptLines,
+            startPair: start,
+            endPair: end,
+            currentIndex: 0,
+            currentPair: 1,
+            totalPairs: end - start + 1,
+            appState: 'PLAYING',
+            isShadowingActive: this.state.userRole === 'AB',
+            feedback: { type: 'success', message: `Bắt đầu phiên học từ cặp ${start} đến ${end}` }
+          });
+
+          // Start playing if auto
+          if (this.state.isAutoPlaying) {
+            setTimeout(() => this.processCurrentLine(), 500);
+          }
+        }
+
+        resetSession() {
+          this.loadSelectedLesson();
+          this.setState({ 
+            startPair: null,
+            endPair: null,
+            feedback: { type: 'neutral', message: 'Đã reset phiên học về toàn bộ danh sách' }
+          });
+        }
+
+        setShadowDelay(delay) {
+          this.setState({ shadowDelay: delay });
+        }
+
+        setDifficulty(difficulty) {
+          this.setState({ 
+            difficulty,
+            matchingThreshold: this.getMatchingThreshold()
+          });
+        }
+
+        // --- STATE MANAGEMENT ---
+        setState(newState) {
+          this.state = { ...this.state, ...newState };
+          // Clamp matchingThreshold to maximum 95% to avoid unrealistic 100%
+          if (this.state.matchingThreshold > 0.95) {
+            this.state.matchingThreshold = 0.95;
+            this.state.customThreshold = true;
+          }
+          this.render();
+        }
+
+        // --- RENDER ---
+        render() {
+          const app = document.getElementById('app');
+          if (!app) return;
+
+          const { 
+            appState, userRole, currentIndex, feedback, isProcessingAI, 
+            isAutoPlaying, transcript, isListening, availableLessons,
+            scriptLines, originalScriptLines, currentLesson, selectedLessonIndex,
+            startPair, endPair, currentPair, totalPairs, isShadowingActive, shadowDelay,
+            difficulty, accuracyStats
+          } = this.state;
+
+          const isMicSupported = this.speechRecognition !== null;
+          const hasLessons = availableLessons.length > 0;
+          const displayTotalPairs = startPair && endPair ? (endPair - startPair + 1) : Math.floor(scriptLines.length / 2);
+
+          // Generate progress steps (max 10 steps for visibility)
+          const progressSteps = [];
+          const maxSteps = 10;
+          const stepInterval = Math.max(1, Math.floor(displayTotalPairs / maxSteps));
+          
+          for (let i = 1; i <= displayTotalPairs; i += stepInterval) {
+            if (progressSteps.length < maxSteps) {
+              progressSteps.push(i);
+            }
+          }
+          if (progressSteps[progressSteps.length - 1] !== displayTotalPairs) {
+            progressSteps.push(displayTotalPairs);
+          }
+
+          const accuracyColor = this.getAccuracyColor(accuracyStats.accuracy);
+          const sessionAccuracyColor = this.getAccuracyColor(accuracyStats.sessionAccuracy);
+
+          app.innerHTML = `
+            <div class="flex h-screen w-full bg-gray-950 text-gray-100 font-sans overflow-hidden">
+              <!-- MAIN CONTAINER OPTIMIZED FOR SPLIT SCREEN -->
+              <div class="flex-1 flex flex-col min-h-0 p-2 md:p-3">
+                <!-- MINIMAL HEADER -->
+                <header class="gradient-header border border-gray-800 rounded-lg p-2 md:p-3 mb-3 ${isShadowingActive ? 'shadow-mode-active' : ''}">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                        </svg>
+                      </div>
+                      <div class="min-w-0">
+                        <h1 class="text-sm md:text-base font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent truncate">
+                          RolePlay AI ${isShadowingActive ? ' - SHADOWING' : ''}
+                        </h1>
+                        <p class="text-xs text-gray-500 truncate">${currentLesson?.name?.replace('.json', '') || 'Chọn bài học'}</p>
+                      </div>
+                    </div>
+                    
+                    ${appState === 'PLAYING' ? `
+                      <div class="flex items-center gap-2">
+                        <!-- Accuracy Display -->
+                        <div class="tooltip bg-gray-900/50 px-2 py-1 rounded border border-gray-800 flex-shrink-0">
+                          <div class="text-center min-w-16">
+                            <div class="text-sm font-bold ${accuracyColor}">${accuracyStats.accuracy.toFixed(0)}%</div>
+                            <div class="text-xs text-gray-500">Độ chính xác</div>
+                          </div>
+                          <div class="tooltip-text">
+                            <p><strong>Thống kê nhận dạng:</strong></p>
+                            <p>Tổng: ${accuracyStats.totalAttempts} lần thử</p>
+                            <p>Thành công: ${accuracyStats.successful}</p>
+                            <p>Thất bại: ${accuracyStats.failed}</p>
+                            <p>Phiên gần đây: ${accuracyStats.sessionAccuracy.toFixed(0)}%</p>
+                            <p>Độ khó: ${difficulty === 'easy' ? 'Dễ' : difficulty === 'normal' ? 'Trung bình' : 'Khó'}</p>
+                          </div>
+                        </div>
+                        
+                        <div class="h-6 w-px bg-gray-700"></div>
+                        
+                        <div class="flex items-center gap-2 bg-gray-900/50 px-2 py-1 rounded border border-gray-800 flex-shrink-0">
+                          <div class="text-center min-w-12">
+                            <div class="text-sm font-bold ${isShadowingActive ? 'text-purple-400' : 'text-emerald-400'}">${currentPair}</div>
+                            <div class="text-xs text-gray-500">Cặp</div>
+                          </div>
+                          <div class="h-6 w-px bg-gray-700"></div>
+                          <div class="text-center min-w-12">
+                            <div class="text-sm font-bold ${userRole === 'A' ? 'text-blue-400' : userRole === 'B' ? 'text-emerald-400' : 'text-purple-400'}">
+                              ${userRole === 'AB' ? 'A&B' : userRole}
+                            </div>
+                            <div class="text-xs text-gray-500">Chế độ</div>
+                          </div>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                </header>
+
+                <!-- MAIN CONTENT - SPLIT SCREEN OPTIMIZED -->
+                <div class="flex-1 flex flex-col lg:flex-row gap-3 min-h-0">
+                  <!-- LEFT PANEL - SETUP/CONTROLS -->
+                  <div class="lg:w-2/5 flex flex-col gap-3 min-h-0">
+                    ${appState === 'SETUP' || appState === 'LOADING' ? `
+                      <!-- VERTICALLY OPTIMIZED SETUP -->
+                      <div class="flex-1 flex flex-col gap-3 min-h-0 split-screen-optimized">
+                        <!-- COMPACT LESSON SELECTION -->
+                        <div class="gradient-card rounded-lg p-3 border border-gray-800 shadow">
+                          <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-semibold text-gray-300 flex items-center gap-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                              </svg>
+                              Bài học
+                            </h3>
+                            <span class="text-xs px-1.5 py-0.5 bg-gray-800 rounded text-gray-400">${availableLessons.length}</span>
+                          </div>
+                          
+                          ${appState === 'LOADING' ? `
+                            <div class="flex items-center justify-center py-4">
+                              <div class="animate-spin w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                            </div>
+                          ` : ''}
+                          
+                          ${hasLessons ? `
+                            <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1 custom-scrollbar">
+                              ${availableLessons.map((lesson, index) => `
+                                <div 
+                                  class="lesson-item p-2 rounded cursor-pointer transition-all duration-150 ${selectedLessonIndex === index ? 'bg-gradient-to-r from-blue-600/30 to-blue-800/30 border border-blue-500/40' : 'bg-gray-800/50 hover:bg-gray-800 border border-gray-700/50'}"
+                                  onclick="app.selectLesson(${index})"
+                                >
+                                  <div class="flex items-center justify-between">
+                                <!-- Matching threshold slider -->
+                                <div class="mt-3 pt-2 border-t border-gray-800">
+                                  <label class="text-xs font-medium text-gray-400 block mb-2">Ngưỡng nhận dạng (tùy chỉnh 0–100%):</label>
+                                  <div class="flex items-center gap-2">
+                                    <input id="matchingThreshold" type="range" min="0" max="95" value="${Math.min(Math.round(this.state.matchingThreshold * 100),95)}" class="w-full" />
+                                    <div id="matchingThresholdValue" class="text-xs text-gray-300 w-12 text-right">${Math.min(Math.round(this.state.matchingThreshold * 100),95)}%</div>
+                                  </div>
+                                  <div id="matchingThresholdWarn" class="text-xs mt-1 ${Math.min(Math.round(this.state.matchingThreshold * 100),95) >= 95 ? 'text-yellow-400' : 'text-gray-500'}">
+                                    ${Math.min(Math.round(this.state.matchingThreshold * 100),95) >= 95 ? 'Cảnh báo: Ngưỡng ≥95% có thể gây nhiều lỗi do sai số nhận dạng giọng nói.' : 'Khuyến nghị: 90–95% là mức cân bằng giữa chính xác và tính thực tế.'}
+                                  </div>
+                                </div>
+                                    <div class="flex items-center gap-2 min-w-0">
+                                      <div class="w-5 h-5 rounded ${selectedLessonIndex === index ? 'bg-blue-500' : 'bg-gray-700'} flex items-center justify-center flex-shrink-0">
+                                        <span class="text-xs font-medium">${index + 1}</span>
+                                      </div>
+                                      <span class="text-xs font-medium truncate">${lesson.name.replace('.json', '').substring(0, 25)}${lesson.name.length > 25 ? '...' : ''}</span>
+                                    </div>
+                                    ${selectedLessonIndex === index ? `
+                                      <div class="w-3 h-3 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-1.5 h-1.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                      </div>
+                                    ` : ''}
+                                  </div>
+                                </div>
+                              `).join('')}
+                            </div>
+                          ` : `
+                            <div class="text-center py-4">
+                              <p class="text-xs text-gray-500">Không có bài học</p>
+                            </div>
+                          `}
+                        </div>
+
+                        <!-- COMPACT ROLE SELECTION WITH SHADOWING -->
+                        <div class="gradient-card rounded-lg p-3 border border-gray-800 shadow">
+                          <label class="text-xs font-medium text-gray-400 block mb-2">Chế độ luyện tập:</label>
+                          <div class="grid grid-cols-3 gap-2">
+                            <button id="roleA" class="p-2 rounded flex flex-col items-center justify-center gap-1 ${userRole === 'A' ? 'bg-gradient-to-br from-blue-600 to-blue-800 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}">
+                              <div class="w-7 h-7 rounded-full ${userRole === 'A' ? 'bg-blue-400' : 'bg-gray-700'} flex items-center justify-center">
+                                <span class="font-bold text-sm">A</span>
+                              </div>
+                              <span class="text-xs">Vai A</span>
+                            </button>
+                            <button id="roleB" class="p-2 rounded flex flex-col items-center justify-center gap-1 ${userRole === 'B' ? 'bg-gradient-to-br from-emerald-600 to-emerald-800 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}">
+                              <div class="w-7 h-7 rounded-full ${userRole === 'B' ? 'bg-emerald-400' : 'bg-gray-700'} flex items-center justify-center">
+                                <span class="font-bold text-sm">B</span>
+                              </div>
+                              <span class="text-xs">Vai B</span>
+                            </button>
+                            <button id="roleAB" class="p-2 rounded flex flex-col items-center justify-center gap-1 ${userRole === 'AB' ? 'bg-gradient-to-br from-purple-600 to-purple-800 text-white shadow-mode-active' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}">
+                              <div class="w-7 h-7 rounded-full ${userRole === 'AB' ? 'bg-purple-400' : 'bg-gray-700'} flex items-center justify-center">
+                                <span class="font-bold text-sm">A&B</span>
+                              </div>
+                              <span class="text-xs">Shadowing</span>
+                            </button>
+                          </div>
+                          
+                          ${userRole === 'AB' ? `
+                            <div class="mt-3 pt-3 border-t border-gray-800">
+                              <label class="text-xs font-medium text-gray-400 block mb-2">Độ trễ Shadowing:</label>
+                              <div class="flex items-center gap-2">
+                                <input type="range" id="shadowDelay" min="0" max="2000" step="100" value="${shadowDelay}" class="flex-1">
+                                <span class="text-xs text-gray-300 min-w-12">${shadowDelay}ms</span>
+                              </div>
+                              <p class="text-xs text-gray-500 mt-1">Độ trễ trước khi nói (0ms = nói ngay)</p>
+                            </div>
+                          ` : ''}
+                        </div>
+
+                        <!-- COMPACT RANGE SELECTION -->
+                        <div class="gradient-card rounded-lg p-3 border border-gray-800 shadow">
+                          <label class="text-xs font-medium text-gray-400 block mb-2">Chọn cặp:</label>
+                          <div class="flex items-center gap-1 mb-2">
+                            <div class="flex-1">
+                              <input type="number" id="rangeStart" placeholder="Từ" min="1" class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded text-white placeholder-gray-500 text-center text-xs">
+                            </div>
+                            <span class="text-gray-400 text-xs">→</span>
+                            <div class="flex-1">
+                              <input type="number" id="rangeEnd" placeholder="Đến" min="1" class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded text-white placeholder-gray-500 text-center text-xs">
+                            </div>
+                          </div>
+                          <div class="grid grid-cols-2 gap-1">
+                            <button id="startRangeBtn" class="py-1.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded font-medium text-xs">
+                              Học khoảng
+                            </button>
+                            <button id="resetSessionBtn" class="py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 rounded font-medium text-xs">
+                              Reset
+                            </button>
+                          </div>
+                        </div>
+
+                        <!-- MICROPHONE WARNING -->
+                        ${!isMicSupported ? `
+                          <div class="bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/50 rounded-lg p-2">
+                            <div class="flex items-center gap-1">
+                              <div class="w-4 h-4 rounded-full bg-yellow-900/50 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-2 h-2 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                              </div>
+                              <p class="text-yellow-200 text-xs">Micro không khả dụng</p>
+                            </div>
+                          </div>
+                        ` : ''}
+                      </div>
+
+                      <!-- START BUTTON AT BOTTOM -->
+                      <div class="split-screen-controls pt-2">
+                        <button 
+                          id="startBtn" 
+                          class="w-full py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium rounded-lg shadow flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                          ${!hasLessons || appState === 'LOADING' ? 'disabled' : ''}
+                        >
+                          ${appState === 'LOADING' ? `
+                            <div class="animate-spin w-3 h-3 border-2 border-white border-t-transparent rounded-full"></div>
+                            Đang tải...
+                          ` : `
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            </svg>
+                            Bắt đầu
+                          `}
+                        </button>
+                      </div>
+                    ` : `
+                      <!-- PLAYING STATE - COMPACT LEFT PANEL -->
+                      <div class="flex-1 flex flex-col min-h-0">
+                        <!-- LESSON INFO WITH ACCURACY -->
+                        <div class="gradient-card rounded-lg p-3 border border-gray-800 shadow mb-3 ${isShadowingActive ? 'shadow-mode-active' : ''}">
+                          <div class="flex items-center justify-between mb-3">
+                            <div class="min-w-0">
+                              <h3 class="text-sm font-semibold text-gray-300 truncate">${currentLesson?.name?.replace('.json', '').substring(0, 20) || 'Bài học'}</h3>
+                              <p class="text-xs text-gray-500">${displayTotalPairs} cặp • ${userRole === 'AB' ? 'Shadowing' : `Vai ${userRole}`} • ${difficulty === 'easy' ? 'Dễ' : difficulty === 'normal' ? 'TB' : 'Khó'}</p>
+                            </div>
+                            <div class="text-right">
+                              <p class="text-sm font-bold">${currentPair}/${displayTotalPairs}</p>
+                              <p class="text-xs text-gray-500">Cặp</p>
+                            </div>
+                          </div>
+
+                          <!-- ACCURACY PROGRESS -->
+                          <div class="mb-3">
+                            <div class="flex justify-between text-xs mb-1">
+                              <span class="text-gray-400">Độ chính xác:</span>
+                              <span class="font-medium ${accuracyColor}">${accuracyStats.accuracy.toFixed(0)}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                              <div class="h-full ${accuracyColor === 'accuracy-high' ? 'bg-green-500' : accuracyColor === 'accuracy-medium' ? 'bg-yellow-500' : 'bg-red-500'} rounded-full" style="width: ${Math.min(accuracyStats.accuracy, 100)}%"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1 text-center">
+                              ${accuracyStats.successful}/${accuracyStats.totalAttempts} thành công
+                              ${accuracyStats.sessionAccuracy > 0 ? ` • Gần đây: ${accuracyStats.sessionAccuracy.toFixed(0)}%` : ''}
+                            </div>
+                          </div>
+
+                          <!-- VISUAL PROGRESS WITH STEPS -->
+                          <div class="mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                              <span class="text-gray-400">Tiến độ bài học:</span>
+                              <span class="font-medium">${currentPair}/${displayTotalPairs}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden mb-2">
+                              <div class="h-full ${isShadowingActive ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-gradient-to-r from-blue-500 to-emerald-500'} rounded-full" style="width: ${(currentPair / displayTotalPairs) * 100}%"></div>
+                            </div>
+                          </div>
+
+                          ${startPair && endPair ? `
+                            <div class="bg-blue-900/20 rounded p-2 border border-blue-800/30 mb-2">
+                              <p class="text-xs ${isShadowingActive ? 'text-purple-400' : 'text-blue-400'}">Phiên học: Cặp ${startPair} → ${endPair}</p>
+                            </div>
+                          ` : ''}
+                          
+                          ${isShadowingActive ? `
+                            <div class="mt-2 bg-purple-900/20 rounded p-2 border border-purple-800/30">
+                              <p class="text-xs text-purple-300">🎤 SHADOWING MODE</p>
+                              <p class="text-xs text-purple-400/80">Nói lặp lại ngay sau khi nghe</p>
+                            </div>
+                          ` : ''}
+                        </div>
+
+                        <!-- CURRENT PAIR DETAIL -->
+                        <div class="gradient-card rounded-lg p-3 border border-gray-800 shadow mb-3">
+                          <h4 class="text-xs font-medium text-gray-400 mb-2">Cặp hiện tại: ${currentPair}</h4>
+                          ${scriptLines[currentIndex] && scriptLines[currentIndex + 1] ? `
+                            <div class="space-y-2">
+                              <div class="bg-gray-900/50 rounded p-2 border border-gray-800">
+                                <div class="flex items-center gap-1 mb-1">
+                                  <div class="w-4 h-4 rounded-full ${scriptLines[currentIndex].role === 'A' ? 'bg-blue-500' : 'bg-emerald-500'} flex items-center justify-center">
+                                    <span class="text-xs font-bold text-white">${scriptLines[currentIndex].role}</span>
+                                  </div>
+                                  <span class="text-xs text-gray-400">${isShadowingActive ? 'Nghe & Lặp lại' : (scriptLines[currentIndex].role === userRole ? 'Bạn' : 'Đối tác')}</span>
+                                </div>
+                                <p class="text-sm italic">${scriptLines[currentIndex].text.substring(0, 60)}${scriptLines[currentIndex].text.length > 60 ? '...' : ''}</p>
+                              </div>
+                              <div class="bg-gray-900/30 rounded p-2 border border-gray-800/50">
+                                <div class="flex items-center gap-1 mb-1">
+                                  <div class="w-4 h-4 rounded-full ${scriptLines[currentIndex + 1].role === 'A' ? 'bg-blue-500/50' : 'bg-emerald-500/50'} border ${scriptLines[currentIndex + 1].role === 'A' ? 'border-blue-500/50' : 'border-emerald-500/50'} flex items-center justify-center">
+                                    <span class="text-xs font-bold ${scriptLines[currentIndex + 1].role === 'A' ? 'text-blue-400' : 'text-emerald-400'}">${scriptLines[currentIndex + 1].role}</span>
+                                  </div>
+                                  <span class="text-xs text-gray-500">${isShadowingActive ? 'Nghe & Lặp lại' : (scriptLines[currentIndex + 1].role === userRole ? 'Bạn' : 'Đối tác')}</span>
+                                </div>
+                                <p class="text-sm italic text-gray-300">${scriptLines[currentIndex + 1].text.substring(0, 60)}${scriptLines[currentIndex + 1].text.length > 60 ? '...' : ''}</p>
+                              </div>
+                            </div>
+                          ` : ''}
+                        </div>
+
+                        <!-- CONTROLS AT BOTTOM -->
+                        <div class="mt-auto split-screen-controls pt-2">
+                          <button id="toggleAutoPlay" class="w-full py-2.5 rounded-lg font-medium flex items-center justify-center gap-2 ${isAutoPlaying ? 'bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-500 hover:to-amber-500 text-white' : 'bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white'} text-sm mb-2">
+                            ${isAutoPlaying ? `
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Tạm dừng
+                            ` : `
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                              </svg>
+                              Tiếp tục
+                            `}
+                          </button>
+                          <button id="stopBtn" class="w-full py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 rounded-lg font-medium text-sm">
+                            Kết thúc
+                          </button>
+                        </div>
+                      </div>
+                    `}
+                  </div>
+
+                  <!-- RIGHT PANEL - MAIN INTERACTION -->
+                  <div class="lg:w-3/5 flex flex-col gap-3 min-h-0">
+                    ${appState === 'PLAYING' ? `
+                      <!-- COMPACT FEEDBACK PANEL -->
+                      <div class="gradient-card rounded-lg p-4 border border-gray-800 shadow flex-1 flex flex-col min-h-0 ${isShadowingActive ? 'shadow-mode-active' : ''}">
+                        <!-- Status Header -->
+                        <div class="flex items-center gap-3 mb-4">
+                          <div class="relative">
+                            ${isListening ? `
+                              <!-- LISTENING INDICATOR WITH VISUAL FEEDBACK -->
+                              <div class="absolute -inset-4 bg-red-500/20 rounded-full blur-sm"></div>
+                              <div class="w-10 h-10 rounded-lg ${isShadowingActive ? 'bg-gradient-to-br from-purple-600 to-pink-600' : 'bg-gradient-to-br from-red-600 to-rose-600'} flex items-center justify-center listening-indicator relative z-10">
+                                <div class="text-center">
+                                  <div class="text-xs font-bold text-white">🎤</div>
+                                  <div class="text-[8px] text-white mt-0.5">NGHE</div>
+                                </div>
+                              </div>
+                              <!-- Speaking prompt text -->
+                              <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 whitespace-nowrap">
+                                <div class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg speaking-prompt">
+                                  ${isShadowingActive ? 'NÓI NGAY!' : 'NÓI NGAY BÂY GIỜ!'}
+                                </div>
+                              </div>
+                            ` : isProcessingAI ? `
+                              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-600 flex items-center justify-center">
+                                <div class="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
+                              </div>
+                            ` : `
+                              <div class="w-10 h-10 rounded-lg ${feedback.type === 'success' ? 'bg-gradient-to-br from-green-600 to-emerald-600' : feedback.type === 'error' ? 'bg-gradient-to-br from-red-600 to-rose-600' : 'bg-gradient-to-br from-blue-600 to-cyan-600'} flex items-center justify-center">
+                                ${feedback.type === 'success' ? `
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                  </svg>
+                                ` : ''}
+                                ${feedback.type === 'error' ? `
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                  </svg>
+                                ` : ''}
+                                ${feedback.type === 'neutral' ? `
+                                  <div class="text-center">
+                                    <div class="text-xs font-bold text-white">⏳</div>
+                                    <div class="text-[8px] text-white mt-0.5">CHỜ</div>
+                                  </div>
+                                ` : ''}
+                              </div>
+                            `}
+                          </div>
+                          
+                          <div class="flex-1 min-w-0">
+                            <h3 class="text-sm font-semibold text-gray-300 truncate">
+                              ${isListening ? '🎤 MICRO ĐANG NGHE - NÓI NGAY!' : feedback.message}
+                            </h3>
+                            <p class="text-xs text-gray-500">
+                              ${isListening ? 'Hãy nói to và rõ ràng' : 
+                                isProcessingAI ? 'Đang phát âm thanh mẫu...' : 
+                                isShadowingActive ? 'Shadowing mode - Nói lặp lại tất cả câu' :
+                                'Chờ lượt...'}
+                            </p>
+                          </div>
+                          
+                          <div class="text-right">
+                            <div class="text-sm font-bold ${isShadowingActive ? 'text-purple-400' : (feedback.type === 'success' ? 'text-green-400' : feedback.type === 'error' ? 'text-red-400' : 'text-blue-400')}">
+                              Cặp ${currentPair}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                              ${isShadowingActive ? 'SHADOWING' : (scriptLines[currentIndex]?.role === userRole ? 'Lượt bạn' : 'Lượt đối tác')}
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Current Line -->
+                        ${scriptLines[currentIndex] ? `
+                          <div class="mb-4 flex-1">
+                            <div class="bg-gray-900/70 rounded-lg p-4 border border-gray-800">
+                              <div class="flex items-center gap-2 mb-3">
+                                <div class="w-6 h-6 rounded-full ${scriptLines[currentIndex].role === 'A' ? 'bg-blue-500' : 'bg-emerald-500'} flex items-center justify-center">
+                                  <span class="text-xs font-bold text-white">${scriptLines[currentIndex].role}</span>
+                                </div>
+                                <span class="text-xs font-medium ${isShadowingActive ? 'text-purple-400' : 'text-gray-400'}">
+                                  ${isShadowingActive ? 'NÓI LẶP LẠI' : (scriptLines[currentIndex].role === userRole ? 'BẠN NÓI' : 'ĐỐI TÁC NÓI')}
+                                </span>
+                                ${transcript ? `
+                                  <span class="text-2xl text-blue-400 ml-auto">
+                                    📝 Đã nhận: "${transcript.substring(0, 30)}${transcript.length > 30 ? '...' : ''}"
+                                  </span>
+                                ` : ''}
+                              </div>
+                              <p class="text-lg md:text-xl font-medium italic text-white mb-3 break-words">"${scriptLines[currentIndex].text}"</p>
+                              
+                              ${scriptLines[currentIndex].translation ? `
+                                <div class="pt-3 border-t border-gray-800 mt-3">
+                                  <p class="text-xs text-gray-500 mb-1">Nghĩa tiếng Việt:</p>
+                                  <p class="text-sm text-gray-300">${scriptLines[currentIndex].translation}</p>
+                                </div>
+                              ` : ''}
+                              
+                              ${scriptLines[currentIndex].ipa ? `
+                                <div class="pt-2 border-t border-gray-800 mt-2">
+                                  <p class="text-xs text-gray-500 mb-1">Phát âm (IPA):</p>
+                                  <p class="text-sm text-gray-400 font-mono">${scriptLines[currentIndex].ipa}</p>
+                                </div>
+                              ` : ''}
+                            </div>
+                          </div>
+                        ` : ''}
+
+                        <!-- Visual feedback for speaking timing -->
+                        ${isListening ? `
+                          <div class="mb-4">
+                            <div class="text-center">
+                              <div class="text-lg font-bold text-red-400 mb-2">🎤 NÓI NGAY!</div>
+                              <div class="flex justify-center gap-1">
+                                <div class="w-3 h-8 bg-red-500 rounded-full animate-pulse"></div>
+                                <div class="w-3 h-10 bg-red-600 rounded-full animate-pulse animation-delay-100"></div>
+                                <div class="w-3 h-12 bg-red-700 rounded-full animate-pulse animation-delay-200"></div>
+                                <div class="w-3 h-10 bg-red-600 rounded-full animate-pulse animation-delay-300"></div>
+                                <div class="w-3 h-8 bg-red-500 rounded-full animate-pulse animation-delay-400"></div>
+                              </div>
+                              <p class="text-xs text-gray-400 mt-2">Nói to và rõ ràng vào microphone</p>
+                            </div>
+                          </div>
+                        ` : ''}
+
+                        <!-- Attempts Counter -->
+                        ${this.state.attempts > 0 ? `
+                          <div class="mb-3">
+                            <div class="flex items-center gap-2">
+                              <span class="text-xs text-gray-500">Số lần thử:</span>
+                              <div class="flex gap-1">
+                                ${Array.from({length: this.getMaxAttempts()}).map((_, i) => `
+                                  <div class="w-2 h-2 rounded-full ${i < this.state.attempts ? 'bg-red-500' : 'bg-gray-700'}"></div>
+                                `).join('')}
+                              </div>
+                              <span class="text-xs text-gray-400">(${this.state.attempts}/${this.getMaxAttempts()})</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">
+                              Ngưỡng chấp nhận: ${(this.getMatchingThreshold() * 100).toFixed(0)}% • 
+                              Độ khó: ${difficulty === 'easy' ? 'Dễ' : difficulty === 'normal' ? 'Trung bình' : 'Khó'}
+                            </p>
+                          </div>
+                        ` : ''}
+                        
+                        ${isShadowingActive ? `
+                          <div class="mt-3 p-3 bg-purple-900/20 rounded-lg border border-purple-800/30">
+                            <div class="flex items-center gap-2 mb-1">
+                              <span class="text-xs font-bold text-purple-400">💡 MẸO SHADOWING:</span>
+                            </div>
+                            <p class="text-xs text-purple-300">Nghe câu mẫu → Lặp lại ngay → So sánh phát âm</p>
+                            <p class="text-xs text-purple-400/80 mt-1">Giúp cải thiện phản xạ và phát âm tự nhiên</p>
+                          </div>
+                        ` : ''}
+                      </div>
+                    ` : `
+                      <!-- WELCOME/INFO PANEL -->
+                      <div class="gradient-card rounded-lg p-4 border border-gray-800 shadow flex-1 flex flex-col items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500/20 to-emerald-500/20 flex items-center justify-center mb-4">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                          </svg>
+                        </div>
+                        <h2 class="text-lg font-bold text-center mb-2">Chào mừng</h2>
+                        <p class="text-gray-400 text-center text-sm mb-6 max-w-md">
+                          Chọn bài học, chế độ luyện tập và bắt đầu luyện nói tiếng Anh
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 w-full max-w-xs mb-6">
+                          <div class="text-center p-2 bg-gray-900/50 rounded-lg">
+                            <div class="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-1">
+                              <span class="text-blue-400 text-xs font-bold">A</span>
+                            </div>
+                            <p class="text-xs">Vai A</p>
+                          </div>
+                          <div class="text-center p-2 bg-gray-900/50 rounded-lg">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-1">
+                              <span class="text-emerald-400 text-xs font-bold">B</span>
+                            </div>
+                            <p class="text-xs">Vai B</p>
+                          </div>
+                          <div class="text-center p-2 bg-gray-900/50 rounded-lg">
+                            <div class="w-6 h-6 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-1">
+                              <span class="text-purple-400 text-xs font-bold">A&B</span>
+                            </div>
+                            <p class="text-xs">Shadowing</p>
+                          </div>
+                        </div>
+                        <div class="text-xs text-gray-500 text-center">
+                          <p>${availableLessons.length} bài học có sẵn</p>
+                          <p class="mt-1">${isMicSupported ? '🎤 Microphone sẵn sàng' : '⚠️ Sử dụng chế độ nghe thuần'}</p>
+                        </div>
+                      </div>
+                    `}
+                  </div>
+                </div>
+
+                <!-- MINIMAL FOOTER -->
+                <footer class="mt-2 pt-2 border-t border-gray-800/50">
+                  <div class="flex justify-between items-center text-xs text-gray-500">
+                    <div class="flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span>RolePlay AI v1.2 • Nhận dạng giọng nói thông minh</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${isShadowingActive ? `
+                        <span class="text-purple-400">🔊 SHADOWING MODE</span>
+                      ` : ''}
+                      <span class="${isMicSupported ? 'text-green-400' : 'text-yellow-400'}">${isMicSupported ? '🎤' : '⚠️'}</span>
+                    </div>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          `;
+
+          this.attachEventListeners();
+        }
+
+        attachEventListeners() {
+          // Store app instance in window for inline event handlers
+          window.app = this;
+
+          // Role selection
+          document.getElementById('roleA')?.addEventListener('click', () => this.setState({ userRole: 'A' }));
+          document.getElementById('roleB')?.addEventListener('click', () => this.setState({ userRole: 'B' }));
+          document.getElementById('roleAB')?.addEventListener('click', () => this.setState({ userRole: 'AB' }));
+
+          // Reset preset button (difficulty presets removed)
+          document.getElementById('resetPresetBtn')?.addEventListener('click', () => {
+            this.setState({ customThreshold: false, matchingThreshold: this.getMatchingThreshold() });
+          });
+
+          // Shadow delay slider
+          const shadowDelayInput = document.getElementById('shadowDelay');
+          if (shadowDelayInput) {
+            shadowDelayInput.addEventListener('input', (e) => {
+              this.setShadowDelay(parseInt(e.target.value));
+            });
+          }
+
+          // Matching threshold slider (0-100%)
+          const matchingInput = document.getElementById('matchingThreshold');
+          const matchingValue = document.getElementById('matchingThresholdValue');
+          if (matchingInput) {
+            matchingInput.addEventListener('input', (e) => {
+              let v = parseInt(e.target.value || '0', 10);
+              // enforce maximum 95%
+              if (v > 95) v = 95;
+              this.setState({ matchingThreshold: v / 100, customThreshold: true });
+              if (matchingValue) matchingValue.textContent = `${v}%`;
+              const warn = document.getElementById('matchingThresholdWarn');
+              if (warn) {
+                if (v >= 95) {
+                  warn.textContent = 'Cảnh báo: Ngưỡng ≥95% đã bị giới hạn — giá trị tối đa cho phép là 95%.';
+                  warn.className = 'text-xs mt-1 text-yellow-400';
+                } else {
+                  warn.textContent = 'Khuyến nghị: 90–95% là mức cân bằng giữa chính xác và tính thực tế.';
+                  warn.className = 'text-xs mt-1 text-gray-500';
+                }
+              }
+              // ensure the slider reflects clamped value
+              matchingInput.value = String(v);
+            });
+          }
+
+          // Start button
+          document.getElementById('startBtn')?.addEventListener('click', () => this.loadSelectedLesson());
+
+          // Range session buttons
+          document.getElementById('startRangeBtn')?.addEventListener('click', () => this.startRangeSession());
+          document.getElementById('resetSessionBtn')?.addEventListener('click', () => this.resetSession());
+
+          // Control buttons
+          document.getElementById('toggleAutoPlay')?.addEventListener('click', () => this.toggleAutoPlay());
+          document.getElementById('stopBtn')?.addEventListener('click', () => this.stopPractice());
+
+          // App selector
+          document.getElementById('appSelector')?.addEventListener('change', () => switchApp());
+        }
+      }
+
+      function switchApp() {
+        const selectedApp = document.getElementById('appSelector').value;
+        if (selectedApp) {
+          location.href = selectedApp;
+        }
+      }
+
+      // Initialize app
+      document.addEventListener('DOMContentLoaded', () => {
+        new RolePlayApp();
+      });
+    </script>
+  </body>
+</html>

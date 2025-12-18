@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - Test Offline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-6 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent mb-4">
+                Help - Test Offline
+            </h1>
+            <p class="text-gray-400 text-lg">Hướng dẫn sử dụng ứng dụng học từ vựng và luyện viết offline</p>
+            <a href="test_offline.html" class="inline-block mt-4 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg transition-colors">
+                ← Quay lại ứng dụng
+            </a>
+        </header>
+
+        <!-- Giới thiệu -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Giới thiệu</h2>
+            <div class="bg-gray-800 rounded-lg p-6">
+                <p class="text-gray-300 leading-relaxed">
+                    Test Offline là ứng dụng học từ vựng tiếng Anh thông qua flashcards và bài tập viết.
+                    Ứng dụng hỗ trợ học theo thứ tự hoặc ngẫu nhiên, với phát âm chất lượng cao và kiểm tra chính tả tự động.
+                </p>
+            </div>
+        </section>
+
+        <!-- Cách sử dụng -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Cách sử dụng</h2>
+            <div class="space-y-6">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">1. Chọn bài học</h3>
+                    <p class="text-gray-300 mb-3">
+                        Sử dụng dropdown "Chọn bài học" để chọn bài học từ danh sách có sẵn. Các bài học được tải từ json_list.json.
+                    </p>
+                    <div class="bg-gray-900 rounded p-3 text-sm text-gray-400">
+                        <strong>Lưu ý:</strong> Đảm bảo file json_list.json tồn tại và chứa danh sách bài học hợp lệ.
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">2. Chọn phạm vi học tập (Tùy chọn)</h3>
+                    <p class="text-gray-300 mb-3">
+                        Nhập số câu bắt đầu và kết thúc trong các ô "Từ câu" và "Đến câu" để học tập trong phạm vi cụ thể.
+                    </p>
+                    <p class="text-gray-300">
+                        Nhấn "Bắt đầu" để khởi động phiên học với phạm vi đã chọn.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">3. Học với flashcards</h3>
+                    <p class="text-gray-300 mb-3">
+                        Ứng dụng hiển thị từ vựng dưới dạng thẻ flashcard với:
+                    </p>
+                    <ul class="list-disc list-inside text-gray-300 space-y-1 mb-3">
+                        <li><strong class="text-green-400">Từ tiếng Anh</strong> (màu xanh lá)</li>
+                        <li><strong class="text-yellow-400">Phiên âm IPA</strong> (màu vàng)</li>
+                        <li><strong class="text-blue-400">Nghĩa tiếng Việt</strong> (màu xanh dương)</li>
+                        <li><strong class="text-green-400">Ví dụ tiếng Anh</strong></li>
+                        <li><strong class="text-yellow-400">Ví dụ IPA</strong></li>
+                        <li><strong class="text-blue-400">Ví dụ tiếng Việt</strong></li>
+                    </ul>
+                    <p class="text-gray-300">
+                        Sử dụng các nút điều khiển để điều hướng và tương tác với thẻ.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">4. Các nút điều khiển</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-medium text-gray-300 mb-2">Điều hướng:</h4>
+                            <ul class="text-sm text-gray-400 space-y-1">
+                                <li><strong>Trước:</strong> Quay lại từ trước</li>
+                                <li><strong>Lật Thẻ:</strong> Hiển thị/ẩn nghĩa của từ</li>
+                                <li><strong>Tiếp Theo:</strong> Chuyển sang từ tiếp theo</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-300 mb-2">Tính năng:</h4>
+                            <ul class="text-sm text-gray-400 space-y-1">
+                                <li><strong>Lặp Lại:</strong> Phát âm từ hiện tại</li>
+                                <li><strong>Tự Động:</strong> Tự động lật thẻ sau 3 giây</li>
+                                <li><strong>Thứ Tự:</strong> Chuyển đổi giữa học tuần tự/ngẫu nhiên</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">5. Bài tập viết</h3>
+                    <p class="text-gray-300 mb-3">
+                        Khi bật chế độ kiểm tra, bạn sẽ thấy ô input để viết câu trả lời.
+                    </p>
+                    <p class="text-gray-300 mb-3">
+                        Nhập câu trả lời của bạn và nhấn Enter hoặc chờ tự động kiểm tra sau 1.5 giây.
+                    </p>
+                    <div class="bg-gray-900 rounded p-3 text-sm text-gray-400">
+                        Ứng dụng sẽ so sánh câu trả lời của bạn với đáp án đúng và đưa ra phản hồi.
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-medium text-emerald-400 mb-3">6. Reset phiên học</h3>
+                    <p class="text-gray-300">
+                        Nhấn nút "Reset Phiên Học" để bắt đầu lại từ đầu phạm vi đã chọn hoặc toàn bộ bài học.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tính năng -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Tính năng chính</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">🎴 Flashcards</h3>
+                    <p class="text-gray-300 text-sm">
+                        Học từ vựng với thẻ ghi nhớ hai mặt, hiển thị từ và nghĩa.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">🔊 Phát âm chất lượng</h3>
+                    <p class="text-gray-300 text-sm">
+                        Nghe phát âm chuẩn với âm thanh từ file audio.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">📝 Bài tập viết</h3>
+                    <p class="text-gray-300 text-sm">
+                        Luyện viết câu với kiểm tra chính tả tự động.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">🔄 Học linh hoạt</h3>
+                    <p class="text-gray-300 text-sm">
+                        Chọn phạm vi học tập và chế độ tuần tự hoặc ngẫu nhiên.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">⏱️ Tự động hóa</h3>
+                    <p class="text-gray-300 text-sm">
+                        Chế độ tự động lật thẻ và kiểm tra câu trả lời.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-emerald-400 mb-3">📊 Theo dõi tiến độ</h3>
+                    <p class="text-gray-300 text-sm">
+                        Hiển thị số câu đã học và tổng số câu trong phiên.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lưu ý -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Lưu ý quan trọng</h2>
+            <div class="bg-yellow-900/20 border border-yellow-700/50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-yellow-400 mb-3">⚠️ Yêu cầu hệ thống</h3>
+                <ul class="text-gray-300 space-y-2">
+                    <li>• Trình duyệt hiện đại hỗ trợ JavaScript</li>
+                    <li>• Loa hoặc tai nghe để nghe phát âm</li>
+                    <li>• Kết nối internet để tải bài học ban đầu</li>
+                    <li>• File audio và dữ liệu JSON trong thư mục LESSON/</li>
+                </ul>
+            </div>
+
+            <div class="bg-red-900/20 border border-red-700/50 rounded-lg p-6 mt-6">
+                <h3 class="text-lg font-medium text-red-400 mb-3">🚫 Các vấn đề thường gặp</h3>
+                <ul class="text-gray-300 space-y-2">
+                    <li>• Nếu không có bài học: Kiểm tra file json_list.json</li>
+                    <li>• Nếu không nghe được âm thanh: Kiểm tra loa và file audio</li>
+                    <li>• Nếu bài tập viết không hoạt động: Đảm bảo bật JavaScript</li>
+                    <li>• Nếu bị lag: Giảm số lượng từ học hoặc tắt chế độ tự động</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Liên hệ -->
+        <section class="text-center">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4">Cần hỗ trợ thêm?</h2>
+            <p class="text-gray-400 mb-6">
+                Nếu bạn gặp vấn đề hoặc có câu hỏi về Test Offline, hãy kiểm tra các lưu ý trên.
+            </p>
+            <a href="test_offline.html" class="bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white px-8 py-4 rounded-lg font-semibold transition-all">
+                Bắt đầu học ngay!
+            </a>
+        </section>
+    </div>
+</body>
+</html>
